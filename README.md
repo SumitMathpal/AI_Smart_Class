@@ -6,25 +6,26 @@ An interactive, responsive Streamlit application designed around a vintage, cozy
 
 ## 🌟 Key Features
 
-1. **Stationary School Teacher Aesthetic**:
-   - **Wood-Framed Chalkboards**: Custom titles and instructions styled with chalk fonts.
-   - **Lined Notebook Paper**: Content sheets complete with margins, lines, and handwritten-styled lettering.
+1. **Stationary School Teacher Aesthetic (High Visibility)**:
+   - **Wood-Framed Chalkboards**: Custom titles and instructions styled with authentic school-themed elements.
+   - **Lined Notebook Paper**: Content sheets styling using premium fonts: **Playfair Display** (for headers and titles) and **Comfortaa** (for highly legible body text).
    - **Red Ink Stamps**: Pop quiz reports are graded with red ink circular grade stamps (with customized grades from `A+` through `F` depending on performance).
    - **Interactive Chalkboards and Speech Bubbles**: Chat messages styled to look like student/teacher classroom dialogue.
+   - **Dark Mode Proofing**: Injected CSS overrides that force high-contrast colors (dark brown/red values) so the application displays beautifully regardless of system or browser dark mode settings.
 
 2. **Strict Textbook Q&A (RAG)**:
    - Mr. AI is highly strict and will only answer concepts found directly in the current lesson pages. If the answers are not there, he will politely instruct the student to open their book and study harder.
 
 3. **Academic MCQ Pop Quizzes**:
-   - Automatically generates a 5-question pop quiz based on randomly sampled sections of the book.
+   - Automatically generates custom pop quizzes based on randomly sampled sections of the book.
    - Restricts questions exclusively to the textbook content.
    - Features real-time grading, counting correct and wrong answers, assigning points, and delivering personalized remarks from the teacher.
    - Includes full explanations for each question upon grading.
 
 4. **Zero-History & Memory Efficient Architecture**:
    - **Ephemeral In-Memory Database**: Replaces file-based vector databases with `chromadb.EphemeralClient`. No database directories are saved to disk, preventing file clutter and resolving Windows file-locking issues.
-   - **Textbook Swap Reset**: When a new textbook or chapter range is selected, all past data, memory states, quizzes, and chat histories are wiped clean.
-   - **Lesson Slice Slider**: For large books (such as 100+ page PDFs), the student can select a slice range of pages to read (e.g. Pages 1-10). Only these pages are embedded, resulting in faster load times and minimized API credits usage.
+   - **Textbook Swap Reset**: When a new textbook or academic level is selected, all past study states, quiz answers, and chat histories are wiped clean.
+   - **Lesson Slider**: For large books (such as 100+ page PDFs), the student can select a slice range of pages to read. Only these pages are embedded, resulting in faster load times and minimized API credits usage.
 
 ---
 
@@ -70,10 +71,10 @@ Open `http://localhost:8501` to enter Mr. AI's classroom!
 
 ## 📂 Project Structure
 
-- `app.py`: The main Streamlit application, containing the UI stylesheet, parser helpers, and the state-management logic.
+- `app.py`: The main Streamlit classroom application (combining custom styling, page slice loading, strict RAG, and JSON pop quizzes).
+- `create_database.py`: Utility script to process documents and demonstrate vector storage persistence.
 - `main.py`: Legacy CLI implementation of the RAG bot.
-- `test_app_logic.py`: Verification script designed to test RAG pipelines and JSON quiz compilation.
-- `Document_loaders/`: Subdirectory containing sample course books for testing.
+- `Document_loaders/`: Subdirectory containing sample PDF/TXT textbooks.
 
 ---
 
