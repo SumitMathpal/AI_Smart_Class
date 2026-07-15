@@ -4,6 +4,12 @@ An interactive, responsive Streamlit application designed around a vintage, cozy
 
 ---
 
+## 🧱 System Architecture & RAG Pipeline
+
+![RAG Pipeline Architecture](rag_architecture.png)
+
+---
+
 ## 🌟 Key Features
 
 1. **Stationary School Teacher Aesthetic (High Visibility)**:
