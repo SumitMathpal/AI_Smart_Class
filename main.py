@@ -1,71 +1,95 @@
+
+import os
 from dotenv import load_dotenv
-from langchain_mistralai import MistralAIEmbeddings
-from langchain_community.vectorstores import Chroma 
-from langchain_mistralai import ChatMistralAI
+from langchain_ollama import ChatOllama
+from langchain_huggingface import HuggingFaceEmbeddings
+
+from langchain_community.vectorstores import Chroma
 from langchain_core.prompts import ChatPromptTemplate
-load_dotenv()
+
+# Load environment variables
+load_dotenv(override=True)
 
 
-embedding_model = MistralAIEmbeddings()
+
+
+# Initialize FREE local Hugging Face embedding model
+embedding_model = HuggingFaceEmbeddings(
+    model_name="sentence-transformers/all-MiniLM-L6-v2",
+    model_kwargs={"device": "cpu"},
+    encode_kwargs={"normalize_embeddings": True}
+)
+
+# Initialize ChromaDB with a NEW database directory
 vectorstore = Chroma(
-  persist_directory="Chroma_db",
-  embedding_function=embedding_model
+    persist_directory="./Chroma_db_hf",
+    embedding_function=embedding_model
 )
 
+# Retriever
 retriever = vectorstore.as_retriever(
-  search_type="mmr",
-  search_kwargs={
-    "k":4,"fetch_k":10,"lambda_mult":0.5
-  }
-
+    search_type="mmr",
+    search_kwargs={
+        "k": 4,
+        "fetch_k": 10,
+        "lambda_mult": 0.5
+    }
 )
-llm = ChatMistralAI(model="mistral-small-2506")
 
-prompt = ChatPromptTemplate.from_messages(
-    [
-        (
-            "system",
-            """You are a helpful AI assistant.
+# Initialize Mistral LLM
+llm = ChatOllama(
+    model="qwen3:4b",
+    temperature=0,
+    num_predict=250
+)
+
+# Prompt
+prompt = ChatPromptTemplate.from_messages([
+    (
+        "system",
+        """You are a helpful AI assistant.
 
 Use ONLY the provided context to answer the question.
 
 If the answer is not present in the context,
 say: "I could not find the answer in the document."
 """
-        ),
-        (
-            "human",
-            """Context:
+    ),
+    (
+        "human",
+        """Context:
 {context}
 
 Question:
 {question}
 """
-        )
-    ]
-)
+    )
+])
 
-print("Rag system created ")
-
-print("press 0 to exit ")
+print("RAG system created successfully!")
+print("Press 0 to exit")
 
 while True:
-    query = input("You : ")
+    query = input("You: ")
+
     if query == "0":
-        break 
-    
+        break
+
     docs = retriever.invoke(query)
 
+    if not docs:
+        print("\nAI: I could not find the answer in the document.\n")
+        continue
+
     context = "\n\n".join(
-        [doc.page_content for doc in docs]
+        doc.page_content for doc in docs
     )
-    
+
     final_prompt = prompt.invoke({
-        "context" :context,
+        "context": context,
         "question": query
     })
-    
+
     response = llm.invoke(final_prompt)
 
-    print(f"\n AI: {response.content}")
-    
+    print(f"\nAI: {response.content}\n")

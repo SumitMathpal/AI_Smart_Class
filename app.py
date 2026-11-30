@@ -4,7 +4,8 @@ import gc
 import json
 import fitz  # PyMuPDF
 from dotenv import load_dotenv
-from langchain_mistralai import MistralAIEmbeddings, ChatMistralAI
+from langchain_ollama import ChatOllama
+from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_community.vectorstores import Chroma
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.documents import Document
@@ -94,7 +95,11 @@ def process_non_pdf(file_bytes, file_name):
         return []
 
 def get_llm():
-    return ChatMistralAI(model="mistral-small-2506", temperature=0.2)
+    return ChatOllama(
+        model="qwen2.5:1.5b",
+        temperature=0,
+        num_predict=180
+    )
 
 def generate_quiz_mcqs(num_questions=5, difficulty="Intermediate", student_type="School Student"):
     if not st.session_state.loaded_chunks:
@@ -125,7 +130,12 @@ Rules:
     ])
     
     # Enforce JSON object response format
-    llm = ChatMistralAI(model="mistral-small-2506", temperature=0.2, response_format={"type": "json_object"})
+    llm = ChatOllama(
+        model="qwen2.5:1.5b",
+        temperature=0,
+        num_predict=1200,
+        format="json"
+    )
     with st.spinner("👨‍🏫 Mr. AI is writing down the test questions on the chalkboard..."):
         try:
             res = llm.invoke(quiz_prompt.format_messages(text_context=context_text))
@@ -230,7 +240,11 @@ if uploaded_file:
                 splitter = RecursiveCharacterTextSplitter(chunk_size=800, chunk_overlap=120)
                 st.session_state.loaded_chunks = splitter.split_documents(docs)
                 
-                embeddings = MistralAIEmbeddings()
+                embeddings = HuggingFaceEmbeddings(
+                    model_name="sentence-transformers/all-MiniLM-L6-v2",
+                    model_kwargs={"device": "cpu"},
+                    encode_kwargs={"normalize_embeddings": True}
+                )
                 client = chromadb.EphemeralClient()
                 st.session_state.db = Chroma.from_documents(documents=st.session_state.loaded_chunks, embedding=embeddings, client=client)
                 st.session_state.uploaded_file_name_key = range_key

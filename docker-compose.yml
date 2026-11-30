@@ -1,0 +1,14 @@
+
+services:
+  ai-smart-classroom:
+    build: .
+    container_name: ai-smart-classroom
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env
+    environment:
+      OLLAMA_HOST: http://host.docker.internal:11434
+    volumes:
+      - ./Chroma_db_hf:/app/Chroma_db_hf
+    restart: unless-stopped

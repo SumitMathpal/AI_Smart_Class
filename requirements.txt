@@ -1,9 +1,9 @@
-mistralai
+
 langchain
 langchain-core
 langchain-community
-langchain-mistralai
-
+langchain-ollama
+langchain-huggingface
 langgraph
 langgraph-sdk
 
@@ -15,6 +15,7 @@ pymupdf
 python-docx
 openpyxl
 pandas
+numpy
 
 beautifulsoup4
 lxml
@@ -23,17 +24,9 @@ fastapi
 uvicorn
 
 streamlit
-
 python-dotenv
 
 tiktoken
-
 transformers
-
 huggingface-hub
-
 langsmith
-
-numpy
-
-requests

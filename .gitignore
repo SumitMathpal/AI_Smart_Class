@@ -55,3 +55,9 @@ vector_db/
 # OS metadata
 .DS_Store
 Thumbs.db
+.venv/
+__pycache__/
+*.pyc
+.env
+.streamlit/secrets.toml
+Chroma_db_hf/
